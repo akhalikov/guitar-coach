@@ -7,6 +7,8 @@ const ROW_HEIGHT = 64
 const AXIS_HEIGHT = 24
 const DAY_MS = 86_400_000
 const QUIET_DAYS = 30
+// The browser can report 0 before the first layout.
+const MIN_WIDTH = 240
 
 interface Mark {
   date: string
@@ -39,7 +41,7 @@ export function PracticeTimeline({ dashboard }: { dashboard: Dashboard }) {
   useEffect(() => {
     const element = container.current
     if (!element || !('ResizeObserver' in window)) return
-    const observer = new ResizeObserver(() => setWidth(element.clientWidth))
+    const observer = new ResizeObserver(() => setWidth(Math.max(element.clientWidth, MIN_WIDTH)))
     observer.observe(element)
     return () => observer.disconnect()
   }, [])
