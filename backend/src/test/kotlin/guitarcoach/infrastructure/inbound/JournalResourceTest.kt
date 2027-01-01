@@ -37,7 +37,7 @@ class JournalResourceTest {
         """
 
         // when
-        val response = testSession.given().contentType(ContentType.JSON).body(body).put("/api/journal")
+        val response = testSession.givenImport().contentType(ContentType.JSON).body(body).put("/api/journal")
 
         // then
         assertEquals(204, response.statusCode)
@@ -58,7 +58,7 @@ class JournalResourceTest {
         )
 
         // when
-        val response = testSession.given().contentType(ContentType.JSON).body(twoCurrentSteps).put("/api/journal")
+        val response = testSession.givenImport().contentType(ContentType.JSON).body(twoCurrentSteps).put("/api/journal")
 
         // then
         assertEquals(400, response.statusCode)
@@ -73,7 +73,7 @@ class JournalResourceTest {
         val body = """{"sessions": [], "lessons": [{"taughtOn": "2026-12-01", "instrument": "banjo"}]}"""
 
         // when
-        val response = testSession.given().contentType(ContentType.JSON).body(body).put("/api/journal")
+        val response = testSession.givenImport().contentType(ContentType.JSON).body(body).put("/api/journal")
 
         // then
         assertEquals(400, response.statusCode)

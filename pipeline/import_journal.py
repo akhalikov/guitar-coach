@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Send the practice journal to the dashboard, which replaces what it had.
 
-Usage: GUITAR_COACH_URL=https://... APP_PASSWORD=... python3 import_journal.py <journal-dir>
+Usage: GUITAR_COACH_URL=https://... IMPORT_TOKEN=... python3 import_journal.py <journal-dir>
 
 Standard library only, so it runs anywhere Python 3.11+ does.
 """
@@ -78,20 +78,19 @@ def read_journal(journal):
     }
 
 
-def send(method, url, body, cookie=None):
-    headers = {"Content-Type": "application/json"} | ({"Cookie": cookie} if cookie else {})
-    request = urllib.request.Request(url, json.dumps(body).encode(), headers, method=method)
+def send(journal, app_url, import_token):
+    url = f"{app_url.rstrip('/')}/api/journal"
+    headers = {"Content-Type": "application/json", "Authorization": f"Bearer {import_token}"}
+    request = urllib.request.Request(url, json.dumps(journal).encode(), headers, method="PUT")
     try:
-        return urllib.request.urlopen(request, timeout=60)
+        urllib.request.urlopen(request, timeout=60).close()
     except urllib.error.HTTPError as error:
-        sys.exit(f"{method} {url} answered {error.code}: {error.read().decode(errors='replace')}")
+        sys.exit(f"PUT {url} answered {error.code}: {error.read().decode(errors='replace')}")
 
 
 def main():
     journal = read_journal(Path(sys.argv[1]))
-    app_url = os.environ["GUITAR_COACH_URL"].rstrip("/")
-    login = send("POST", f"{app_url}/api/login", {"password": os.environ["APP_PASSWORD"]})
-    send("PUT", f"{app_url}/api/journal", journal, cookie=login.headers["Set-Cookie"].split(";")[0])
+    send(journal, os.environ["GUITAR_COACH_URL"], os.environ["IMPORT_TOKEN"])
     print("Imported " + ", ".join(f"{len(rows)} {name}" for name, rows in journal.items()))
 
 

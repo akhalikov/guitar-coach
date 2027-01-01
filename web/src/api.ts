@@ -76,20 +76,16 @@ async function messageOf(response: Response): Promise<string | null> {
   }
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+async function request<T>(path: string): Promise<T> {
   const response = await fetch(path, {
-    ...init,
     credentials: 'same-origin',
-    headers: { Accept: 'application/json', ...(init.body ? { 'Content-Type': 'application/json' } : {}) },
+    headers: { Accept: 'application/json' },
   })
   if (response.status === 401) throw new NotLoggedInError((await messageOf(response)) ?? 'Not logged in.')
   if (!response.ok) throw new Error((await messageOf(response)) ?? `The server answered ${response.status}.`)
-  if (response.status === 204) return undefined as T
   return (await response.json()) as T
 }
 
 export const api = {
   getDashboard: () => request<Dashboard>('/api/dashboard'),
-  createSession: (password: string) =>
-    request<void>('/api/login', { method: 'POST', body: JSON.stringify({ password }) }),
 }

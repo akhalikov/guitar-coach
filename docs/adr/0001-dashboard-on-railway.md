@@ -1,6 +1,6 @@
 # 0001 — Serve the practice dashboard from one Railway app, fed by the private journal
 
-- **Status**: Accepted
+- **Status**: Accepted; decision 4 replaced by [ADR 0002](0002-github-sign-in.md)
 - **Date**: 2027-01-01
 
 ## Context

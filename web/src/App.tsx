@@ -11,7 +11,7 @@ import { NotLoggedInContext, useLoad } from './useLoad'
 export function App() {
   const [isLoggedOut, setIsLoggedOut] = useState(false)
 
-  if (isLoggedOut) return <LoginScreen onLoggedIn={() => setIsLoggedOut(false)} />
+  if (isLoggedOut) return <LoginScreen />
   return (
     <NotLoggedInContext.Provider value={() => setIsLoggedOut(true)}>
       <DashboardPage />

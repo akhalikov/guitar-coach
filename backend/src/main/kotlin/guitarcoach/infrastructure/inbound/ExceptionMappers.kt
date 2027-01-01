@@ -2,7 +2,6 @@ package guitarcoach.infrastructure.inbound
 
 import com.fasterxml.jackson.databind.exc.MismatchedInputException
 import guitarcoach.application.EmptyJournalException
-import guitarcoach.application.InvalidPasswordException
 import guitarcoach.application.UseCaseException
 import jakarta.ws.rs.core.Response.Status
 import org.jboss.resteasy.reactive.RestResponse
@@ -14,7 +13,6 @@ class ExceptionMappers {
     @ServerExceptionMapper
     fun toResponse(exception: UseCaseException): RestResponse<ErrorResponse> {
         val status = when (exception) {
-            is InvalidPasswordException -> Status.UNAUTHORIZED
             is EmptyJournalException -> Status.BAD_REQUEST
         }
         return RestResponse.status(status, ErrorResponse(exception.message))

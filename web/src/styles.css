@@ -76,14 +76,10 @@ b {
 }
 
 button,
-input {
+.button {
   font: inherit;
-  color: inherit;
   min-height: 44px;
   border-radius: 8px;
-}
-
-button {
   border: 0;
   padding: 0 1.2rem;
   background: var(--accent);
@@ -384,16 +380,10 @@ details ol {
   gap: 1rem;
 }
 
-.login form {
+.login .button {
   display: grid;
-  gap: 0.75rem;
-}
-
-.login input {
-  width: 100%;
-  padding: 0 0.9rem;
-  border: 1px solid var(--ink-2);
-  background: var(--surface);
+  place-items: center;
+  text-decoration: none;
 }
 
 @media (max-width: 760px) {

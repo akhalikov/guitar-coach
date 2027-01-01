@@ -14,10 +14,10 @@ import javax.crypto.spec.SecretKeySpec
 @ApplicationScoped
 class SessionCookie(
     private val clock: Clock,
-    @ConfigProperty(name = "app.password") appPassword: String,
+    @ConfigProperty(name = "app.github.client-secret") gitHubClientSecret: String,
 ) {
-    // The password is the signing key, so a new password ends every session.
-    private val signingKey = SecretKeySpec(appPassword.toByteArray(), HMAC_ALGORITHM)
+    // The client secret is the signing key, so a new one ends every session.
+    private val signingKey = SecretKeySpec(gitHubClientSecret.toByteArray(), HMAC_ALGORITHM)
 
     fun create(session: Session): NewCookie {
         val expiresAtEpochSecond = session.expiresAt.epochSecond

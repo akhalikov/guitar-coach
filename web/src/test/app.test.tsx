@@ -36,32 +36,29 @@ describe('App', () => {
     expect(await screen.findByText('No practice here yet')).toBeInTheDocument()
   })
 
-  it('asks for the password and shows the dashboard after a good one', async () => {
+  it('offers the GitHub sign-in when nobody is logged in', async () => {
     // given
-    let isLoggedIn = false
-    mockFetch({
-      'GET /api/dashboard': () => (isLoggedIn ? json(200, dashboard) : json(401, { message: 'Not logged in.' })),
-      'POST /api/login': ({ init }) => {
-        isLoggedIn = JSON.parse(init.body as string).password === 'right'
-        return isLoggedIn ? json(204) : json(401, { message: 'Wrong password.' })
-      },
-    })
+    mockFetch({ 'GET /api/dashboard': () => json(401, { message: 'Not logged in.' }) })
+
+    // when
     render(<App />)
 
+    // then
+    expect(await screen.findByRole('link', { name: 'Sign in with GitHub' })).toHaveAttribute('href', '/api/login')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('says why the sign-in did not work', async () => {
+    // given
+    mockFetch({ 'GET /api/dashboard': () => json(401, { message: 'Not logged in.' }) })
+    window.history.replaceState(null, '', '/?login=wrong-account')
+
     // when
-    await userEvent.type(await screen.findByLabelText('Password'), 'wrong')
-    await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
+    render(<App />)
 
     // then
-    expect(await screen.findByRole('alert')).toHaveTextContent('Wrong password.')
-
-    // when
-    await userEvent.clear(screen.getByLabelText('Password'))
-    await userEvent.type(screen.getByLabelText('Password'), 'right')
-    await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
-
-    // then
-    expect(await screen.findByText('Where my guitar learning stands')).toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent('This GitHub account has no access to the dashboard.')
+    window.history.replaceState(null, '', '/')
   })
 
   it('shows the server error and loads again on request', async () => {

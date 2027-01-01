@@ -12,7 +12,7 @@ import kotlin.test.assertNull
 
 class SessionFilterTest {
     private val sessionCookie = mock(SessionCookie::class.java)
-    private val filter = SessionFilter(sessionCookie)
+    private val filter = SessionFilter(sessionCookie, ImportToken("import-token"))
 
     @Test
     fun `filter lets a request with a valid session cookie pass`() {
@@ -85,7 +85,55 @@ class SessionFilterTest {
         assertNull(response)
     }
 
-    private fun requestTo(path: String, cookieValue: String? = null): ContainerRequestContext {
+    @Test
+    fun `filter lets the answer from GitHub pass without a session cookie`() {
+        // when
+        val response = filter.filter(requestTo("/api/login/callback"))
+
+        // then
+        assertNull(response)
+    }
+
+    @Test
+    fun `filter lets the import pass with its token`() {
+        // when
+        val response = filter.filter(requestTo("/api/journal", authorization = "Bearer import-token"))
+
+        // then
+        assertNull(response)
+    }
+
+    @Test
+    fun `filter answers 401 to an import with a wrong token`() {
+        // when
+        val response = filter.filter(requestTo("/api/journal", authorization = "Bearer import-token-2"))
+
+        // then
+        assertEquals(401, response!!.status)
+    }
+
+    @Test
+    fun `filter answers 401 to an import with only a session cookie`() {
+        // given
+        given(sessionCookie.isValid("valid-value")).willReturn(true)
+
+        // when
+        val response = filter.filter(requestTo("/api/journal", cookieValue = "valid-value"))
+
+        // then
+        assertEquals(401, response!!.status)
+    }
+
+    @Test
+    fun `filter answers 401 to the import token on another path`() {
+        // when
+        val response = filter.filter(requestTo("/api/dashboard", authorization = "Bearer import-token"))
+
+        // then
+        assertEquals(401, response!!.status)
+    }
+
+    private fun requestTo(path: String, cookieValue: String? = null, authorization: String? = null): ContainerRequestContext {
         val uriInfo = mock(UriInfo::class.java)
         given(uriInfo.path).willReturn(path)
         val cookies = cookieValue
@@ -94,6 +142,7 @@ class SessionFilterTest {
         val requestContext = mock(ContainerRequestContext::class.java)
         given(requestContext.uriInfo).willReturn(uriInfo)
         given(requestContext.cookies).willReturn(cookies)
+        given(requestContext.getHeaderString("Authorization")).willReturn(authorization)
         return requestContext
     }
 }
