@@ -4,6 +4,7 @@ import guitarcoach.application.SignInAction
 import guitarcoach.application.SignInResult
 import guitarcoach.infrastructure.outbound.GitHubClient
 import jakarta.ws.rs.CookieParam
+import jakarta.ws.rs.DELETE
 import jakarta.ws.rs.GET
 import jakarta.ws.rs.Path
 import jakarta.ws.rs.QueryParam
@@ -43,6 +44,9 @@ class LoginResource(
             SignInResult.Failed -> backTo("/?login=failed")
         }.build()
     }
+
+    @DELETE
+    fun logOut(): Response = Response.noContent().cookie(sessionCookie.expired()).build()
 
     // Not seeOther(): it would add the address as the app sees it behind Railway's proxy, with http.
     private fun backTo(page: String) =

@@ -130,6 +130,19 @@ class LoginResourceTest {
         assertRefused(response, "/?login=failed")
     }
 
+    @Test
+    fun `logOut removes the session cookie`() {
+        // when
+        val response = given().cookie("guitar_coach_session", "any-value").delete("/api/login")
+
+        // then
+        assertEquals(204, response.statusCode)
+        val setCookie = response.header("Set-Cookie")
+        assertContains(setCookie, "guitar_coach_session=;")
+        assertContains(setCookie, "Path=/;")
+        assertContains(setCookie, "Max-Age=0")
+    }
+
     private fun start(): Response = given().redirects().follow(false).get("/api/login")
 
     private fun finish(started: Response, code: String?, state: String? = queryOf(started)["state"]): Response {

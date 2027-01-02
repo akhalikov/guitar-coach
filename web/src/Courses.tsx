@@ -4,7 +4,7 @@ import { capitalize, formatDate, plural } from './format'
 const stateText = (step: CourseStep) =>
   step.state === 'DONE' ? (step.doneOn ? `done ${formatDate(step.doneOn)}` : 'done') : step.state === 'CURRENT' ? 'current' : 'not started'
 
-export function Courses({ courses }: { courses: CourseProgress[] }) {
+export function Courses({ courses, isStepListShown = false }: { courses: CourseProgress[]; isStepListShown?: boolean }) {
   return (
     <div className="courses">
       {courses.map(({ course, steps }) => {
@@ -33,16 +33,15 @@ export function Courses({ courses }: { courses: CourseProgress[] }) {
                   <span className="muted">Now:</span> {current.title}
                 </p>
               )}
-              <details>
-                <summary>All {course.stepWord}s</summary>
+              {isStepListShown && (
                 <ol>
                   {steps.map((step) => (
-                    <li key={step.position} className={step.state ? '' : 'muted'}>
-                      {step.title} <span className="muted">({stateText(step)})</span>
+                    <li key={step.position} className={step.state ? '' : 'muted'} aria-current={step === current ? 'step' : undefined}>
+                      {step.title} {step.state && <span className="muted">({stateText(step)})</span>}
                     </li>
                   ))}
                 </ol>
-              </details>
+              )}
             </div>
           </div>
         )
