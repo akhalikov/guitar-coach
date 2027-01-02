@@ -7,7 +7,7 @@ const LANES: { lane: Lane; meaning: string }[] = [
   { lane: 'MAINTENANCE', meaning: 'Solid, kept warm' },
 ]
 
-export function Songs({ songs }: { songs: Song[] }) {
+export function Songs({ songs, isInstrumentShown = true }: { songs: Song[]; isInstrumentShown?: boolean }) {
   return (
     <div className="lanes">
       {LANES.map(({ lane, meaning }) => (
@@ -21,7 +21,7 @@ export function Songs({ songs }: { songs: Song[] }) {
                 <li key={`${song.instrument} ${song.title}`} className={song.state === 'ACTIVE' ? '' : 'waiting'}>
                   <div className="song">
                     <span className="title">{song.title}</span>
-                    <span className="muted small">{song.instrument.toLowerCase()}</span>
+                    {isInstrumentShown && <span className="muted small">{song.instrument.toLowerCase()}</span>}
                   </div>
                   <p className="muted small">
                     {[song.state === 'ACTIVE' ? null : capitalize(song.state), song.note].filter(Boolean).join('. ')}

@@ -6,6 +6,7 @@ const LOCKED_SHARE = 18 / 20
 export function ChordChanges({ tests }: { tests: ChordChangeTest[] }) {
   return (
     <div className="changes">
+      <p className="muted">Clean changes in the latest test. A change is locked at 18 of 20 with a 60 BPM metronome.</p>
       {tests.map((test) => {
         const share = (count: number) => `${(count / test.attempts) * 100}%`
         const clean = cleanRange(test.cleanMin, test.cleanMax, test.attempts)

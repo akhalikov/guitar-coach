@@ -7,7 +7,7 @@ import { json, mockFetch } from './mockFetch'
 import { mockSystemTheme } from './mockSystemTheme'
 
 describe('App', () => {
-  it('shows every section of the dashboard', async () => {
+  it('opens with the overview', async () => {
     // given
     mockFetch({ 'GET /api/dashboard': () => json(200, dashboard) })
 
@@ -17,10 +17,9 @@ describe('App', () => {
     // then
     expect(await screen.findByText('20 Oct 2026', { selector: '.lede b' })).toBeInTheDocument()
     expect(container.querySelector('.lede')).toHaveTextContent('43 days ago. So far: 3 practice sessions on 2 days, and 1 lesson with a teacher.')
+    expect(screen.getByText('Wednesday 2 December')).toBeInTheDocument()
     expect(screen.getByText('Learn the chorus.')).toBeInTheDocument()
     expect(screen.getByRole('img', { name: '1 of 3 done' })).toBeInTheDocument()
-    expect(screen.getByText('Parked. Main riff')).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: '18 or more of 20 clean' })).toBeInTheDocument()
     expect(container.querySelectorAll('circle.practice')).toHaveLength(2)
     expect(container.querySelectorAll('circle.lesson')).toHaveLength(1)
     expect(screen.getByText('Nothing logged')).toBeInTheDocument()
@@ -59,7 +58,6 @@ describe('App', () => {
 
     // then
     expect(await screen.findByRole('alert')).toHaveTextContent('This GitHub account has no access to the dashboard.')
-    window.history.replaceState(null, '', '/')
   })
 
   it('shows the server error and loads again on request', async () => {
@@ -74,7 +72,7 @@ describe('App', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
 
     // then
-    expect(await screen.findByText('Where my guitar learning stands')).toBeInTheDocument()
+    expect(await screen.findByText('Where to pick up')).toBeInTheDocument()
   })
 })
 

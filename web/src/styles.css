@@ -59,7 +59,7 @@ dd {
 
 h1 {
   font-family: var(--font-sign);
-  font-size: clamp(2rem, 5vw, 2.6rem);
+  font-size: 1.9rem;
   font-weight: 700;
   line-height: 1.1;
   text-wrap: balance;
@@ -112,53 +112,131 @@ button:disabled {
   font-size: 0.875rem;
 }
 
-.icon {
-  width: 1.4rem;
-  height: 1.4rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.theme-button {
+.layout {
   display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0 0.75rem;
-  background: none;
-  color: var(--ink);
-  font-weight: 500;
+  min-height: 100vh;
 }
 
-.theme-button:hover {
-  background: color-mix(in srgb, var(--ink) 7%, transparent);
-}
-
-.top-bar {
+.menu {
+  position: sticky;
+  top: 0;
+  flex: 0 0 15.5rem;
   display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  min-height: 4.25rem;
-  padding: 0 1.25rem;
+  flex-direction: column;
+  height: 100dvh;
+  overflow-y: auto;
   background: var(--surface);
+  border-right: 1px solid var(--hairline);
+}
+
+.brand,
+.page-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 4.75rem;
   border-bottom: 1px solid var(--hairline);
 }
 
-.top-bar strong {
-  margin-right: auto;
-  font-family: var(--font-sign);
-  font-size: 1.4rem;
+.brand {
+  padding: 0 1rem;
+  color: inherit;
+  font: 700 1.5rem var(--font-sign);
+  text-decoration: none;
 }
 
-.dashboard {
-  max-width: 70rem;
-  margin: 0 auto;
-  padding: 2.5rem 1.25rem 5rem;
+.menu nav {
+  flex: 1;
+}
+
+.menu nav,
+.menu-footer {
+  display: grid;
+  align-content: start;
+  gap: 0.15rem;
+  padding: 0.9rem 0.5rem;
+}
+
+.menu nav > div {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.menu-footer {
+  border-top: 1px solid var(--hairline);
+}
+
+.menu-footer [role='alert'] {
+  padding: 0 0.75rem;
+}
+
+.menu-heading {
+  margin: 1.1rem 0.75rem 0.25rem;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+}
+
+.menu-item svg {
+  flex: none;
+  width: 1.35rem;
+  height: 1.35rem;
+  stroke-width: 1.8;
+}
+
+.menu-item:hover,
+.menu-toggle:hover {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+.menu-item[aria-current] {
+  background: var(--accent);
+  color: var(--surface);
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+}
+
+.page-header {
+  padding: 0 2rem 0 1.25rem;
+}
+
+.page-header p {
+  margin-left: auto;
+  text-align: right;
+}
+
+.menu-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+}
+
+.content main {
+  max-width: 76rem;
+  padding: 2rem 2rem 5rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 3rem;
+  gap: 2.75rem;
 }
 
 section {
@@ -169,7 +247,6 @@ section {
 
 .lede {
   max-width: 62ch;
-  margin-top: 0.75rem;
   color: var(--ink-2);
 }
 
@@ -180,15 +257,26 @@ section {
 .next-steps {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem 2.5rem;
-  padding: 1.25rem 1.5rem;
+  gap: 1rem;
+}
+
+.card {
+  padding: 1.1rem 1.25rem;
   background: var(--surface);
   border: 1px solid var(--hairline);
-  border-radius: 16px;
+  border-radius: 12px;
+}
+
+p.card {
+  max-width: 62ch;
 }
 
 .next-steps dt {
   font-weight: 600;
+}
+
+.next-steps a {
+  color: var(--accent);
 }
 
 .next-steps dd {
@@ -236,18 +324,12 @@ section {
   border: 2px solid var(--accent);
 }
 
-details {
-  margin-top: 0.25rem;
+.course ol {
+  margin: 0.75rem 0 0 1.6rem;
 }
 
-summary {
-  cursor: pointer;
-  color: var(--accent);
-  width: fit-content;
-}
-
-details ol {
-  margin: 0.5rem 0 0 1.6rem;
+.course li[aria-current] {
+  font-weight: 600;
 }
 
 .legend {
@@ -460,7 +542,34 @@ details ol {
   text-decoration: none;
 }
 
-@media (max-width: 760px) {
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: rgb(0 0 0 / 45%);
+}
+
+@media (max-width: 800px) {
+  .menu {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 2;
+    width: 17rem;
+  }
+
+  .page-header {
+    padding: 0 1rem 0 0.5rem;
+    gap: 0.4rem;
+  }
+
+  .page-header p {
+    display: none;
+  }
+
+  .content main {
+    padding: 1.5rem 1rem 4rem;
+  }
+
   .next-steps,
   .course,
   .lanes {
