@@ -1,9 +1,10 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { App } from '../App'
 import dashboard from './dashboard.json'
 import { json, mockFetch } from './mockFetch'
+import { mockSystemTheme } from './mockSystemTheme'
 
 describe('App', () => {
   it('shows every section of the dashboard', async () => {
@@ -74,5 +75,38 @@ describe('App', () => {
 
     // then
     expect(await screen.findByText('Where my guitar learning stands')).toBeInTheDocument()
+  })
+})
+
+describe('ThemeButton', () => {
+  it('turns on light mode over a dark system and remembers it', async () => {
+    // given
+    vi.stubGlobal('matchMedia', mockSystemTheme('dark').matchMedia)
+    mockFetch({ 'GET /api/dashboard': () => json(200, dashboard) })
+    render(<App />)
+
+    // when
+    await userEvent.click(screen.getByRole('button', { name: 'Light mode' }))
+
+    // then
+    expect(screen.getByRole('button', { name: 'Dark mode' })).toBeInTheDocument()
+    expect(document.documentElement.dataset.theme).toBe('light')
+    expect(localStorage.getItem('theme')).toBe('light')
+  })
+
+  it('follows the system until a mode is chosen', async () => {
+    // given
+    const systemTheme = mockSystemTheme('light')
+    vi.stubGlobal('matchMedia', systemTheme.matchMedia)
+    mockFetch({ 'GET /api/dashboard': () => json(200, dashboard) })
+    render(<App />)
+    expect(screen.getByRole('button', { name: 'Dark mode' })).toBeInTheDocument()
+
+    // when
+    act(() => systemTheme.change('dark'))
+
+    // then
+    expect(screen.getByRole('button', { name: 'Light mode' })).toBeInTheDocument()
+    expect(document.documentElement.dataset.theme).toBeUndefined()
   })
 })

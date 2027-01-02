@@ -1,33 +1,36 @@
-@import '@fontsource/golos-text/400.css';
-@import '@fontsource/golos-text/500.css';
-@import '@fontsource/golos-text/600.css';
+@import '@fontsource/barlow/400.css';
+@import '@fontsource/barlow/500.css';
+@import '@fontsource/barlow/600.css';
+@import '@fontsource/barlow-condensed/600.css';
+@import '@fontsource/barlow-condensed/700.css';
+/* Barlow has no Cyrillic, and some song titles are in Russian. */
+@import '@fontsource/golos-text/cyrillic-400.css';
+@import '@fontsource/golos-text/cyrillic-500.css';
 
+/* The look comes from Multisport; the teal is this app's own. */
 :root {
-  color-scheme: light;
-  --page: #f4f6f7;
-  --surface: #ffffff;
-  --ink: #17242a;
-  --ink-2: #53646c;
-  --hairline: #d3dbde;
-  --track: #dde4e7;
-  --accent: #17606b;
-  --accent-soft: #8fbcc3;
-  --error: #b3261e;
+  color-scheme: light dark;
+  --page: light-dark(#e5e9e6, #10181c);
+  --surface: light-dark(#f6f8f6, #182328);
+  --ink: light-dark(#1c2a30, #e4ebe8);
+  --ink-2: light-dark(#4f5f67, #9aa9ae);
+  --hairline: light-dark(#c6cfcb, #2c3b41);
+  --focus: light-dark(#2370cd, #6aabf1);
+  --track: light-dark(#cfd7d3, #2a383e);
+  --accent: light-dark(#17606b, #63bac7);
+  --accent-soft: light-dark(#7fb0b8, #356b74);
+  --error: light-dark(#b3261e, #f2b8b5);
+
+  --font-body: 'Barlow', 'Golos Text', system-ui, sans-serif;
+  --font-sign: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --page: #12181b;
-    --surface: #1c2529;
-    --ink: #e8eef0;
-    --ink-2: #9db0b7;
-    --hairline: #2f3c42;
-    --track: #2a363b;
-    --accent: #63bac7;
-    --accent-soft: #356b74;
-    --error: #f2b8b5;
-  }
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 * {
@@ -38,7 +41,7 @@ body {
   margin: 0;
   background: var(--page);
   color: var(--ink);
-  font: 400 16px/1.5 'Golos Text', system-ui, sans-serif;
+  font: 400 17px/1.45 var(--font-body);
 }
 
 h1,
@@ -54,20 +57,22 @@ dd {
 }
 
 h1 {
-  font-size: clamp(1.75rem, 5vw, 2.5rem);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  font-family: var(--font-sign);
+  font-size: clamp(2rem, 5vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.1;
   text-wrap: balance;
 }
 
 h2 {
-  font-size: 1.3rem;
-  font-weight: 600;
+  font-family: var(--font-sign);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 h3 {
-  font-size: 1rem;
+  font-size: 1.05rem;
   font-weight: 600;
 }
 
@@ -82,8 +87,8 @@ button,
   border-radius: 8px;
   border: 0;
   padding: 0 1.2rem;
-  background: var(--accent);
-  color: var(--page);
+  background: var(--ink);
+  color: var(--surface);
   font-weight: 600;
   cursor: pointer;
 }
@@ -94,7 +99,7 @@ button:disabled {
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -104,6 +109,46 @@ button:disabled {
 
 .small {
   font-size: 0.875rem;
+}
+
+.icon {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.theme-button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 0.75rem;
+  background: none;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.theme-button:hover {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 4.25rem;
+  padding: 0 1.25rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.top-bar strong {
+  margin-right: auto;
+  font-family: var(--font-sign);
+  font-size: 1.4rem;
 }
 
 .dashboard {
@@ -137,7 +182,8 @@ section {
   gap: 1.25rem 2.5rem;
   padding: 1.25rem 1.5rem;
   background: var(--surface);
-  border-radius: 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
 }
 
 .next-steps dt {
@@ -160,9 +206,10 @@ section {
 }
 
 .figure {
-  font-size: 1.6rem;
+  font-family: var(--font-sign);
+  font-size: 1.9rem;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.1;
 }
 
 .steps {
@@ -371,18 +418,43 @@ details ol {
 }
 
 .login {
-  min-height: 90vh;
-  max-width: 22rem;
-  margin: 0 auto;
-  padding: 0 1.25rem;
+  position: relative;
+  min-height: 100vh;
   display: grid;
-  align-content: center;
-  gap: 1rem;
+  place-items: center;
+  padding: 4.5rem 1rem;
+}
+
+.login .theme-button {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+}
+
+.login-card {
+  max-width: 28rem;
+  padding: 2.5rem 2rem;
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  text-align: center;
+  text-wrap: balance;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .login .button {
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 48px;
   text-decoration: none;
 }
 

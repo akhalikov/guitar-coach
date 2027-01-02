@@ -6,6 +6,7 @@ import { capitalize, formatDate, plural } from './format'
 import { LoginScreen } from './LoginScreen'
 import { PracticeTimeline } from './PracticeTimeline'
 import { Songs } from './Songs'
+import { ThemeButton } from './ThemeButton'
 import { NotLoggedInContext, useLoad } from './useLoad'
 
 export function App() {
@@ -22,16 +23,23 @@ export function App() {
 function DashboardPage() {
   const { data, error, isLoading, reload } = useLoad(api.getDashboard, [])
   return (
-    <main className="dashboard">
-      {error && (
-        <div className="error" role="alert">
-          <p>{error}</p>
-          <button onClick={reload}>Try again</button>
-        </div>
-      )}
-      {!data && isLoading && <p className="muted">Loading…</p>}
-      {data && (data.summary ? <Sections dashboard={data} summary={data.summary} /> : <EmptyDashboard />)}
-    </main>
+    <>
+      <div className="top-bar">
+        <img src="/icon.svg" alt="" width="34" height="34" />
+        <strong>Guitar Coach</strong>
+        <ThemeButton />
+      </div>
+      <main className="dashboard">
+        {error && (
+          <div className="error" role="alert">
+            <p>{error}</p>
+            <button onClick={reload}>Try again</button>
+          </div>
+        )}
+        {!data && isLoading && <p className="muted">Loading…</p>}
+        {data && (data.summary ? <Sections dashboard={data} summary={data.summary} /> : <EmptyDashboard />)}
+      </main>
+    </>
   )
 }
 
