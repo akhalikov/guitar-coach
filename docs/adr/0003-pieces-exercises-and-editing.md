@@ -22,25 +22,34 @@ The current tables also do not fit how the student practises:
 1. **The app is where progress is recorded, and its database is the main record.** The import, its token
    and `pipeline/` go away, because an import replaces every row and would delete what was typed in.
 2. **A piece is the unit of learning**: a small, complete bit of music that is worth playing by itself. A
-   classical study, a solo, a riff, a strumming pattern from a song, or the whole song. The lane
-   (learning, polishing, maintenance) belongs to the piece.
-3. **A song only groups pieces.** It has no lane and no instrument. A classical piece has no song.
-4. **Combining is a piece too.** The pieces of a song have an order, and that order is the plan:
+   classical study, a solo, a riff, a strumming pattern from a song, or the whole song.
+3. **A piece has one state**, which replaces today's `lane` and `state` columns:
 
-   | # | Piece | Lane | State |
-   |---|---|---|---|
-   | 1 | Solo | polishing | active |
-   | 2 | Strumming | learning | active |
-   | 3 | Solo and strumming together | learning | queued |
-   | 4 | With singing | learning | queued |
+   | State | Meaning |
+   |---|---|
+   | `queued` | Planned, not started |
+   | `learning` | Being built, cannot be played from start to end yet |
+   | `polishing` | Can be played from start to end, still rough |
+   | `maintenance` | Solid, played now and then to keep it |
+   | `parked` | Put aside for now |
 
-5. **An exercise is a drill with a result that can be measured**, repeated until it reaches a target. A
+4. **A song only groups pieces.** It has no state and no instrument. A classical piece has no song.
+5. **Combining is a piece too.** The pieces of a song have an order, and that order is the plan:
+
+   | # | Piece | State |
+   |---|---|---|
+   | 1 | Solo | polishing |
+   | 2 | Strumming | learning |
+   | 3 | Solo and strumming together | queued |
+   | 4 | With singing | queued |
+
+6. **An exercise is a drill with a result that can be measured**, repeated until it reaches a target. A
    chord change is one kind. Each attempt is a row in `exercise_results`.
-6. **The line between the two**: music you would play for its own sake is a piece. Something you repeat to
+7. **The line between the two**: music you would play for its own sake is a piece. Something you repeat to
    get better at other music is an exercise. So the picking pattern of one song is a piece, and a
    general picking pattern is an exercise.
-7. **A practice session lists the pieces it covered**, so the page can show what has not been played for a while.
-8. **A daily copy goes to the private repo.** A scheduled GitHub workflow there fetches everything as one
+8. **A practice session lists the pieces it covered**, so the page can show what has not been played for a while.
+9. **A daily copy goes to the private repo.** A scheduled GitHub workflow there fetches everything as one
    JSON file, with a token that can only read, and commits it. The student pushes nothing.
 
 ## Database structure
@@ -60,10 +69,9 @@ erDiagram
         int song_id "empty for a classical piece"
         text title "Solo, Strumming, Whole song"
         text instrument
-        text lane "learning, polishing, maintenance"
-        text state "active, queued, parked"
+        text state "queued, learning, polishing, maintenance, parked"
         text note
-        int position "order in the song or the lane"
+        int position "order in the song or the list"
     }
     exercises {
         text name "A to D"
@@ -108,8 +116,8 @@ CREATE TABLE pieces (
     song_id    INTEGER  REFERENCES songs (song_id),   -- NULL = a piece of its own, such as a classical study
     title      TEXT     NOT NULL,                     -- 'Solo', 'Strumming', 'Whole song'
     instrument TEXT     NOT NULL CHECK (instrument IN ('classical', 'electric', 'acoustic')),
-    lane       TEXT     NOT NULL CHECK (lane IN ('learning', 'polishing', 'maintenance')),
-    state      TEXT     NOT NULL DEFAULT 'active' CHECK (state IN ('active', 'queued', 'parked')),
+    state      TEXT     NOT NULL
+               CHECK (state IN ('queued', 'learning', 'polishing', 'maintenance', 'parked')),
     note       TEXT,
     position   SMALLINT NOT NULL,
     UNIQUE NULLS NOT DISTINCT (student_id, song_id, title, instrument)
@@ -158,8 +166,10 @@ another row. `source_path` becomes optional and stays only for the sessions that
 | Now | After |
 |---|---|
 | A classical row in `songs` | A piece without a song |
-| Any other row in `songs` | A song, plus a piece called "Whole song" with the same lane and note |
-| State `next` | `queued`, in first place |
+| Any other row in `songs` | A song, plus a piece called "Whole song" with the same note |
+| State `active` | The lane becomes the state: `learning`, `polishing` or `maintenance` |
+| State `next` or `queued` | `queued`, with `next` in first place |
+| State `parked` | `parked`; if it was past learning, the note keeps how far it got |
 | A row in `chord_change_tests` | An exercise of kind `chord_change` with the target 18 of 20 at 60 BPM, plus a result |
 | A range such as 12–14 clean | 12, with the range kept in the note |
 
@@ -168,12 +178,14 @@ cannot read prose.
 
 ## Alternatives considered
 
-- **Keep `songs` and add a `song_parts` table** — then classical studies stay songs, and a lane has to live in
+- **Keep `songs` and add a `song_parts` table** — then classical studies stay songs, and a state has to live in
   two places.
-- **One table for pieces and exercises** — they share only a name. A piece moves through lanes; an exercise
+- **One table for pieces and exercises** — they share only a name. A piece moves through states; an exercise
   collects numbers.
 - **A table that links a combined piece to its parts** — the order inside the song already shows the path.
   It can be added when a combination has to be computed, not only shown.
+- **Keep `lane` and `state` as two columns** — two words for one question, "where am I with this piece?". The
+  cost of one column is that a parked piece no longer stores how far it got, except in its note.
 - **A `kind` on pieces (solo, riff, strumming)** — the title says it, and nothing in the app would use it.
 - **Keep the import next to the editing** — two sources, and the import would win by deleting.
 - **Railway's own backups** — need the Pro plan.
