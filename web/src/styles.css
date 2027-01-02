@@ -7,19 +7,20 @@
 @import '@fontsource/golos-text/cyrillic-400.css';
 @import '@fontsource/golos-text/cyrillic-500.css';
 
-/* The layout and type come from Multisport; the wood tones are this app's own. */
+/* The layout and type come from Multisport; the orange and plum are this app's own. */
 :root {
   color-scheme: light dark;
-  --page: light-dark(#efe9e0, #1a1613);
-  --surface: light-dark(#faf7f2, #26201b);
-  --ink: light-dark(#2d2420, #f1e9df);
-  --ink-2: light-dark(#68594f, #b5a698);
-  --hairline: light-dark(#d7cbbd, #40362e);
-  --focus: light-dark(#9a4d17, #e6a560);
-  --track: light-dark(#dbd0c2, #3a3029);
-  --accent: light-dark(#9a4d17, #e0a05a);
-  --accent-soft: light-dark(#d3a478, #7d552e);
-  --error: light-dark(#a8201a, #f5b5ae);
+  --page: light-dark(#fcf1e0, #1d1019);
+  --surface: light-dark(#fffcf6, #2a1925);
+  --ink: light-dark(#2e1529, #f8ebdf);
+  --ink-2: light-dark(#6d5468, #c3a9b8);
+  --hairline: light-dark(#e9d6bf, #47303f);
+  --focus: light-dark(#7a1b6b, #f2a044);
+  --track: light-dark(#f0dcc2, #432d3c);
+  --accent: light-dark(#7a1b6b, #f2a044);
+  --accent-soft: light-dark(#ee9736, #a3488f);
+  --sign-in: light-dark(#ee9736, #1d1019);
+  --error: light-dark(#a8201a, #f9b4ab);
 
   --font-body: 'Barlow', 'Golos Text', system-ui, sans-serif;
   --font-sign: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
@@ -419,6 +420,7 @@ details ol {
 
 .login {
   position: relative;
+  background: var(--sign-in);
   min-height: 100vh;
   display: grid;
   place-items: center;
