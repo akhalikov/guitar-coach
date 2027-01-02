@@ -1,0 +1,148 @@
+package guitarcoach.infrastructure.inbound
+
+import jakarta.ws.rs.container.ContainerRequestContext
+import jakarta.ws.rs.core.Cookie
+import jakarta.ws.rs.core.MediaType
+import jakarta.ws.rs.core.UriInfo
+import org.junit.jupiter.api.Test
+import org.mockito.BDDMockito.given
+import org.mockito.Mockito.mock
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class SessionFilterTest {
+    private val sessionCookie = mock(SessionCookie::class.java)
+    private val filter = SessionFilter(sessionCookie, ImportToken("import-token"))
+
+    @Test
+    fun `filter lets a request with a valid session cookie pass`() {
+        // given
+        given(sessionCookie.isValid("valid-value")).willReturn(true)
+
+        // when
+        val response = filter.filter(requestTo("/api/dashboard", cookieValue = "valid-value"))
+
+        // then
+        assertNull(response)
+    }
+
+    @Test
+    fun `filter answers 401 to an api request without a session cookie`() {
+        // when
+        val response = filter.filter(requestTo("/api/dashboard"))
+
+        // then
+        assertEquals(401, response!!.status)
+        assertEquals(ErrorResponse("Not logged in."), response.entity)
+        assertEquals(MediaType.APPLICATION_JSON_TYPE, response.mediaType)
+    }
+
+    @Test
+    fun `filter answers 401 to an api request with an invalid session cookie`() {
+        // given
+        given(sessionCookie.isValid("forged-value")).willReturn(false)
+
+        // when
+        val response = filter.filter(requestTo("/api/dashboard", cookieValue = "forged-value"))
+
+        // then
+        assertEquals(401, response!!.status)
+    }
+
+    @Test
+    fun `filter answers 401 to a path below an api path that is not login`() {
+        // when
+        val response = filter.filter(requestTo("/api/login/extra"))
+
+        // then
+        assertEquals(401, response!!.status)
+    }
+
+    @Test
+    fun `filter answers 401 to the api root`() {
+        // when
+        val response = filter.filter(requestTo("/api"))
+
+        // then
+        assertEquals(401, response!!.status)
+    }
+
+    @Test
+    fun `filter lets the login request pass without a session cookie`() {
+        // when
+        val response = filter.filter(requestTo("/api/login"))
+
+        // then
+        assertNull(response)
+    }
+
+    @Test
+    fun `filter lets the health check pass without a session cookie`() {
+        // when
+        val response = filter.filter(requestTo("/q/health"))
+
+        // then
+        assertNull(response)
+    }
+
+    @Test
+    fun `filter lets the answer from GitHub pass without a session cookie`() {
+        // when
+        val response = filter.filter(requestTo("/api/login/callback"))
+
+        // then
+        assertNull(response)
+    }
+
+    @Test
+    fun `filter lets the import pass with its token`() {
+        // when
+        val response = filter.filter(requestTo("/api/journal", authorization = "Bearer import-token"))
+
+        // then
+        assertNull(response)
+    }
+
+    @Test
+    fun `filter answers 401 to an import with a wrong token`() {
+        // when
+        val response = filter.filter(requestTo("/api/journal", authorization = "Bearer import-token-2"))
+
+        // then
+        assertEquals(401, response!!.status)
+    }
+
+    @Test
+    fun `filter answers 401 to an import with only a session cookie`() {
+        // given
+        given(sessionCookie.isValid("valid-value")).willReturn(true)
+
+        // when
+        val response = filter.filter(requestTo("/api/journal", cookieValue = "valid-value"))
+
+        // then
+        assertEquals(401, response!!.status)
+    }
+
+    @Test
+    fun `filter answers 401 to the import token on another path`() {
+        // when
+        val response = filter.filter(requestTo("/api/dashboard", authorization = "Bearer import-token"))
+
+        // then
+        assertEquals(401, response!!.status)
+    }
+
+    private fun requestTo(path: String, cookieValue: String? = null, authorization: String? = null): ContainerRequestContext {
+        val uriInfo = mock(UriInfo::class.java)
+        given(uriInfo.path).willReturn(path)
+        val cookies = cookieValue
+            ?.let { mapOf(SessionCookie.NAME to Cookie.Builder(SessionCookie.NAME).value(it).build()) }
+            ?: emptyMap()
+        val requestContext = mock(ContainerRequestContext::class.java)
+        given(requestContext.uriInfo).willReturn(uriInfo)
+        given(requestContext.cookies).willReturn(cookies)
+        given(requestContext.getHeaderString("Authorization")).willReturn(authorization)
+        return requestContext
+    }
+}

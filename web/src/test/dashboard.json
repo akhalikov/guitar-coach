@@ -1,0 +1,28 @@
+{
+  "today": "2026-12-02",
+  "summary": { "sessions": 3, "practiceDays": 2, "lessons": 1, "lastPractisedOn": "2026-10-20", "daysSinceLastPractice": 43 },
+  "sessions": [
+    { "practisedOn": "2026-10-03", "instrument": "ACOUSTIC", "dayPosition": 1, "mode": "full", "outcome": "ADVANCE", "focus": "g-chord", "sourcePath": "logs/a.md" },
+    { "practisedOn": "2026-10-03", "instrument": "ACOUSTIC", "dayPosition": 2, "mode": null, "outcome": null, "focus": null, "sourcePath": "logs/a-2.md" },
+    { "practisedOn": "2026-10-20", "instrument": "CLASSICAL", "dayPosition": 1, "mode": "full", "outcome": "REPEAT", "focus": "study-1", "sourcePath": "logs/c.md" }
+  ],
+  "lessons": [{ "taughtOn": "2026-10-07", "instrument": "ELECTRIC" }],
+  "courses": [
+    {
+      "course": { "key": "justin", "name": "Sample Course", "stepWord": "module" },
+      "steps": [
+        { "course": "justin", "position": 1, "title": "First", "state": "DONE", "doneOn": "2026-10-03" },
+        { "course": "justin", "position": 2, "title": "Second", "state": "CURRENT", "doneOn": null },
+        { "course": "justin", "position": 3, "title": "Third", "state": null, "doneOn": null }
+      ]
+    }
+  ],
+  "songs": [
+    { "title": "Zebra Song", "instrument": "ACOUSTIC", "lane": "LEARNING", "state": "ACTIVE", "note": "Chorus next" },
+    { "title": "Apple Song", "instrument": "ELECTRIC", "lane": "MAINTENANCE", "state": "PARKED", "note": "Main riff" }
+  ],
+  "chordChangeTests": [
+    { "chordChange": "G to C", "testedOn": "2026-10-20", "cleanMin": 18, "cleanMax": 20, "attempts": 20, "bpm": null, "verdict": "Better" }
+  ],
+  "nextSteps": [{ "track": "ACOUSTIC", "note": "Learn the chorus." }]
+}
